@@ -56,4 +56,4 @@ dkms.conf
 
 # Build output and QEMU debug log
 qemu.log
-vaderos.elf
+build/
