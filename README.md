@@ -39,8 +39,9 @@ make CROSS=/path/to/i686-elf-
 ```
 kernel/
 ├── arch/i386/   x86-specific code: boot, paging, linker script
-├── core/        kernel_main and basic helpers
+├── core/        kernel_main
 ├── dev/         device drivers (VGA text)
+├── lib/         freestanding helpers (strlen, …)
 └── include/     shared headers
 ```
 

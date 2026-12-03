@@ -1,6 +1,6 @@
 #include <dev/vga.h>
 #include <cpu/io.h>
-#include <core/string.h>
+#include <lib/string.h>
 
 #define VGA_WIDTH 80
 #define VGA_HEIGHT 25

@@ -1,5 +1,5 @@
-#ifndef CORE_STRING_H
-#define CORE_STRING_H
+#ifndef LIB_STRING_H
+#define LIB_STRING_H
 
 #include <stddef.h>
 
