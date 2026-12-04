@@ -7,6 +7,7 @@
 #define KBD_STATUS_OUTPUT_FULL 0x01
 
 static bool shift_held = false;
+static bool extended = false; /* previous byte was KBD_EXTENDED (0xE0) */
 
 /* Scan code set 1, US layout. Index = key (make code). Unlisted keys are 0. */
 static const char scancode_ascii[128] = {
@@ -58,11 +59,24 @@ uint8_t keyboard_read_scancode(void) {
 }
 
 char keyboard_scancode_to_ascii(uint8_t scancode) {
-  if (scancode == KBD_EXTENDED)
+  if (scancode == KBD_EXTENDED) {
+    extended = true; /* the next byte is an extended key */
     return 0;
+  }
 
   bool released = scancode & KBD_RELEASE; // keep only bit 7 -> non-zero = released
   uint8_t key = scancode & ~KBD_RELEASE; // clear bit 7 -> which key (0x00-0x7F)
+
+  if (extended) {
+    extended = false; /* the prefix applies to this byte only */
+    if (released)
+      return 0;
+    if (key == KEY_KP_ENTER)
+      return '\n';
+    if (key == KEY_KP_SLASH)
+      return '/';
+    return 0; /* arrows, Home, Delete, ...: no character */
+  }
 
   if (key == KEY_LSHIFT || key == KEY_RSHIFT) {
     shift_held = !released; // pressed -> true, released -> false
