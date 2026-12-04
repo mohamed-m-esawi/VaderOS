@@ -6,12 +6,39 @@
 #error "This tutorial needs to be compiled with a ix86-elf compiler"
 #endif
 
+#include <stddef.h>
+
 #include <dev/vga.h>
 #include <mm/paging.h>
+#include <dev/keyboard.h>
 
 void kernel_main(void) {
     terminal_initialize();
     terminal_writestring("Higher-half kernel is running!\n");
     paging_remove_identity_mapping();
     terminal_writestring("Identity mapping removed!\n");
+
+  char line[256];
+  size_t len = 0;
+  for (;;) {
+    char c = keyboard_scancode_to_ascii(keyboard_read_scancode());
+    if (c == 0) {
+      continue;
+    }
+    if (c == '\b') {
+      if (len > 0) {
+        len--;
+        terminal_putchar('\b');
+      }
+    }
+    else if (c == '\n') {
+      terminal_putchar('\n');
+      line[len] = '\0';
+      len = 0;
+    }
+    else if (len < sizeof(line) - 1) {
+      line[len++] = c;
+      terminal_putchar(c);
+    }
+  }
 }

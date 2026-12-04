@@ -70,6 +70,17 @@ void terminal_putchar(char c) {
     terminal_update_cursor();
     return;
   }
+  if (c == '\b') {
+    if (terminal_column > 0)
+      terminal_column--;
+    else if (terminal_row > 0) {
+      terminal_row--;
+      terminal_column = VGA_WIDTH - 1;
+    }
+    terminal_putentryat(' ', terminal_color, terminal_column, terminal_row);
+    terminal_update_cursor();
+    return;
+  }
   terminal_putentryat(c, terminal_color, terminal_column, terminal_row);
   terminal_column++;
   if (terminal_column >= VGA_WIDTH){
