@@ -24,12 +24,12 @@ void paging_init(void) {
 }
 
 void paging_remove_identity_mapping(void) {
-    page_directory[0] = 0;
+  page_directory[0] = 0;
 
-    __asm__ volatile (
-        "mov %0, %%cr3"
-        :
-        : "r" ((uint32_t)page_directory)
-        : "memory"
-    );
+  __asm__ volatile (
+    "mov %0, %%cr3"
+    :
+    : "r" ((uint32_t)page_directory)
+    : "memory"
+  );
 }

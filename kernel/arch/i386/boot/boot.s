@@ -20,23 +20,23 @@ stack_top:
 .global _start
 .type _start, @function
 _start:
-   mov $stack_top, %esp
+  mov $stack_top, %esp
 
-   call paging_init
+  call paging_init
 
-   mov $page_directory, %eax
-   mov %eax, %cr3
+  mov $page_directory, %eax
+  mov %eax, %cr3
 
-   mov %cr0, %eax
-   or $0x80000000, %eax
-   mov %eax, %cr0
+  mov %cr0, %eax
+  or $0x80000000, %eax
+  mov %eax, %cr0
 
-   // switch the stack to its higher-half alise.
-   add $0xC0000000, %esp
+  // switch the stack to its higher-half alise.
+  add $0xC0000000, %esp
 
-   // continue excution at the high virtual address
-   mov $higher_half_entry, %eax
-   jmp *%eax
+  // continue excution at the high virtual address
+  mov $higher_half_entry, %eax
+  jmp *%eax
 
 .size _start, . - _start
 

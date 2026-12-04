@@ -13,10 +13,10 @@
 #include <dev/keyboard.h>
 
 void kernel_main(void) {
-    terminal_initialize();
-    terminal_writestring("Higher-half kernel is running!\n");
-    paging_remove_identity_mapping();
-    terminal_writestring("Identity mapping removed!\n");
+  terminal_initialize();
+  terminal_writestring("Higher-half kernel is running!\n");
+  paging_remove_identity_mapping();
+  terminal_writestring("Identity mapping removed!\n");
 
   char line[256];
   size_t len = 0;
