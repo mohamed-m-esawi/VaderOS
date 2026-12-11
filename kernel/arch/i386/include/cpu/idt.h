@@ -4,4 +4,3 @@
 void idt_init(void);
 
 #endif
-

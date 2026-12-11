@@ -121,3 +121,13 @@ void terminal_write_number(int number) {
     terminal_putchar(buffer[--i]);
   }
 }
+
+/* Print value as 0x followed by 8 hex digits, e.g. 0xC0108123. */
+void terminal_write_hex(uint32_t value) {
+  const char *digits = "0123456789ABCDEF";
+
+  terminal_writestring("0x");
+  for (int shift = 28; shift >= 0; shift -= 4) {
+    terminal_putchar(digits[(value >> shift) & 0xF]);
+  }
+}
