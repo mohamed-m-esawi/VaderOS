@@ -11,8 +11,10 @@
 #include <dev/vga.h>
 #include <mm/paging.h>
 #include <dev/keyboard.h>
+#include <cpu/gdt.h>
 
 void kernel_main(void) {
+  gdt_init();
   terminal_initialize();
   terminal_writestring("Higher-half kernel is running!\n");
   paging_remove_identity_mapping();
