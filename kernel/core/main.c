@@ -13,10 +13,12 @@
 #include <dev/keyboard.h>
 #include <cpu/gdt.h>
 #include <cpu/idt.h>
+#include <cpu/pic.h>
 
 void kernel_main(void) {
   gdt_init();
   idt_init();
+  pic_remap();
   terminal_initialize();
   terminal_writestring("Higher-half kernel is running!\n");
   paging_remove_identity_mapping();
