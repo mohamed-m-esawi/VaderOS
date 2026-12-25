@@ -24,13 +24,13 @@ void kernel_main(void) {
   paging_remove_identity_mapping();
   terminal_writestring("Identity mapping removed!\n");
 
+  keyboard_init();
+  __asm__ volatile ("sti");  /* IDT, PIC and handler are ready */
+
   char line[256];
   size_t len = 0;
   for (;;) {
-    char c = keyboard_scancode_to_ascii(keyboard_read_scancode());
-    if (c == 0) {
-      continue;
-    }
+    char c = keyboard_getchar();
     if (c == '\b') {
       if (len > 0) {
         len--;

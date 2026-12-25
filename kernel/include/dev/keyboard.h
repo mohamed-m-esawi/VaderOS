@@ -140,7 +140,9 @@ enum kbd_scancode_ext {
   KEY_MENU        = 0x5D,
 };
 
-uint8_t keyboard_read_scancode(void);
+void keyboard_init(void);
 char keyboard_scancode_to_ascii(uint8_t scancode);
+void keyboard_handle_irq(void);
+char keyboard_getchar(void);  /* sleeps until a key is available */
 
 #endif

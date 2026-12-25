@@ -1,10 +1,17 @@
 #include <dev/keyboard.h>
 #include <cpu/io.h>
+#include <cpu/pic.h>
 #include <stdbool.h>
 
 #define KBD_DATA_PORT 0x60
 #define KBD_STATUS_PORT 0x64
 #define KBD_STATUS_OUTPUT_FULL 0x01
+#define KBD_BUFFER_SIZE 256
+
+/* Ring buffer: the IRQ writes at head, keyboard_getchar reads at tail. */
+static char buffer[KBD_BUFFER_SIZE];
+static volatile uint32_t head = 0;
+static volatile uint32_t tail = 0;
 
 static bool shift_held = false;
 static bool extended = false; /* previous byte was KBD_EXTENDED (0xE0) */
@@ -53,9 +60,40 @@ static const char scancode_ascii_shift[128] = {
   [KEY_KP_ASTERISK] = '*', [KEY_SPACE] = ' ',
 };
 
-uint8_t keyboard_read_scancode(void) {
-  while (!(inb(KBD_STATUS_PORT) & KBD_STATUS_OUTPUT_FULL));
-  return inb(KBD_DATA_PORT);
+void keyboard_init(void) {
+  /* Flush stale bytes: a full output buffer would block new IRQs. */
+  while (inb(KBD_STATUS_PORT) & KBD_STATUS_OUTPUT_FULL) {
+    (void)inb(KBD_DATA_PORT);
+  }
+  pic_unmask(1);
+}
+
+void keyboard_handle_irq(void) {
+  /* Must read the byte, or no further IRQs arrive. */
+  char c = keyboard_scancode_to_ascii(inb(KBD_DATA_PORT));
+  if (c == 0) {
+    return;
+  }
+
+  uint32_t next = (head + 1) % KBD_BUFFER_SIZE;
+  if (next != tail) { /* full: drop the key */
+    buffer[head] = c;
+    head = next;
+  }
+}
+
+char keyboard_getchar(void) {
+  for (;;) {
+    __asm__ volatile ("cli" ::: "memory");
+    if (head != tail) {
+      char c = buffer[tail];
+      tail = (tail + 1) % KBD_BUFFER_SIZE;
+      __asm__ volatile ("sti" ::: "memory");
+      return c;
+    }
+    /* sti takes effect after hlt starts, so no key slips in between. */
+    __asm__ volatile ("sti; hlt" ::: "memory");
+  }
 }
 
 char keyboard_scancode_to_ascii(uint8_t scancode) {

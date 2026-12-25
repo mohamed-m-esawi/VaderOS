@@ -1,5 +1,7 @@
 #include <dev/vga.h>
+#include <dev/keyboard.h>
 #include <cpu/isr.h>
+#include <cpu/pic.h>
 
 /* Names of CPU exceptions 0-31. */
 static const char *exception_names[32] = {
@@ -30,5 +32,12 @@ void isr_handler(struct isr_frame *frame) {
     for (;;) {
       __asm__ volatile ("cli; hlt");
     }
+  } else if (frame->vector < 48) {
+    /* Hardware IRQ: handle it, then acknowledge it. */
+    uint8_t irq = frame->vector - 32;
+    if (irq == 1) {
+      keyboard_handle_irq();
+    }
+    pic_send_eoi(irq);
   }
 }

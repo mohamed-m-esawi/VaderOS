@@ -9,6 +9,8 @@
 #define PIC1_OFFSET 0x20
 #define PIC2_OFFSET 0x28
 
+#define PIC_EOI 0x20  /* end of interrupt */
+
 void pic_remap(void) {
   outb(PIC1_COMMAND, 0x11);
   io_wait();
@@ -36,4 +38,18 @@ void pic_remap(void) {
   /* Mask all IRQs until handlers exist. */
   outb(PIC1_DATA, 0xFF);
   outb(PIC2_DATA, 0xFF);
+}
+
+/* Clear the mask bit so this IRQ can reach the CPU. */
+void pic_unmask(uint8_t irq) {
+  uint16_t port = irq < 8 ? PIC1_DATA : PIC2_DATA;
+  outb(port, inb(port) & ~(1 << (irq % 8)));
+}
+
+void pic_send_eoi(uint8_t irq) {
+  /* IRQs 8-15 come through both PICs, so both need an EOI. */
+  if (irq >= 8) {
+    outb(PIC2_COMMAND, PIC_EOI);
+  }
+  outb(PIC1_COMMAND, PIC_EOI);
 }

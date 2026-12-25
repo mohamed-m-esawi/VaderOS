@@ -11,7 +11,12 @@ It is not meant for real use.
 - Higher-half kernel: paging maps the kernel at `0xC0000000`
 - VGA text-mode terminal with scrolling and a hardware cursor
 
-Next: GDT, IDT and keyboard interrupts.
+- Flat GDT with ring 0 code and data segments
+- IDT with handlers that report CPU exceptions
+- PIC remapped to vectors 32-47
+- Interrupt-driven PS/2 keyboard with line editing
+
+Next: not decided yet.
 
 ## Requirements
 
@@ -38,9 +43,9 @@ make CROSS=/path/to/i686-elf-
 
 ```
 kernel/
-├── arch/i386/   x86-specific code: boot, paging, linker script
+├── arch/i386/   x86-specific code: boot, paging, GDT, IDT, PIC, linker script
 ├── core/        kernel_main
-├── dev/         device drivers (VGA text)
+├── dev/         device drivers (VGA text, keyboard)
 ├── lib/         freestanding helpers (strlen, …)
 └── include/     shared headers
 ```
