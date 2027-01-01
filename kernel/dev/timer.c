@@ -15,7 +15,16 @@ static uint32_t tick_rate = 0;
 
 /* hz must be at least 19, or the divisor overflows 16 bits. */
 void timer_init(uint32_t hz) {
+  if (hz == 0) {
+    hz = 1;
+  }
   uint16_t divisor = PIT_FREQUENCY / hz;
+  if (divisor == 0) {
+    divisor = 1;
+  }
+  if (divisor > 0xFFFF) {
+    divisor = 0xFFFF;
+  }
   tick_rate = hz;
   outb(PIT_COMMAND, PIT_MODE);
   outb(PIT_CHANNEL0, divisor & 0xFF);
