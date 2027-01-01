@@ -15,6 +15,7 @@ It is not meant for real use.
 - IDT with handlers that report CPU exceptions
 - PIC remapped to vectors 32-47
 - Interrupt-driven PS/2 keyboard with line editing
+- PIT timer at 100 Hz with a millisecond sleep
 
 Next: not decided yet.
 
@@ -45,7 +46,7 @@ make CROSS=/path/to/i686-elf-
 kernel/
 ├── arch/i386/   x86-specific code: boot, paging, GDT, IDT, PIC, linker script
 ├── core/        kernel_main
-├── dev/         device drivers (VGA text, keyboard)
+├── dev/         device drivers (VGA text, keyboard, timer)
 ├── lib/         freestanding helpers (strlen, …)
 └── include/     shared headers
 ```

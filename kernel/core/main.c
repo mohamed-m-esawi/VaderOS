@@ -14,6 +14,7 @@
 #include <cpu/gdt.h>
 #include <cpu/idt.h>
 #include <cpu/pic.h>
+#include <dev/timer.h>
 
 void kernel_main(void) {
   gdt_init();
@@ -25,6 +26,7 @@ void kernel_main(void) {
   terminal_writestring("Identity mapping removed!\n");
 
   keyboard_init();
+  timer_init(100);
   __asm__ volatile ("sti");  /* IDT, PIC and handler are ready */
 
   char line[256];
